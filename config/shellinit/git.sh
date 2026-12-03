@@ -20,7 +20,7 @@ git()
     fi
 
     case "$1" in
-        "switch")
+        ("switch")
             if [ $# -eq 1 ]; then
                 branches=$(command git for-each-ref --format='%(refname:short)' refs/heads refs/remotes | sed 's|^origin/||' | sort -u)
 
@@ -38,7 +38,7 @@ git()
                 return $?
             fi
             ;;
-        "commit")
+        ("commit")
             if [ $# -eq 1 ]; then
                 message="$(gum input --placeholder "Commit message")"
                 if [ $? -ne 0 ]; then
@@ -63,7 +63,7 @@ git()
                 return $?
             fi
             ;;
-        "log")
+        ("log")
             if [ $# -eq 1 ]; then
                 command $cmd log --graph
                 return $?
@@ -73,7 +73,40 @@ git()
                 return $?
             fi
             ;;
-        *) 
+        ("push")
+            shift
+            local -a args=()
+            local -i had_force=0
+            for i in "$@"; do
+                if [ "$i" = '--force' ] || [ "$i" = '-f' ]; then
+                    args+=('--force-if-includes')
+                    args+=('--force-with-lease')
+                    dev_log "git: Replaced $i with --force-if-includes --force-with-lease"
+                    had_force=1
+                elif [ "$i" = '--force-force' ] || [ "$i" = '--true-force' ]; then
+                    args+=('--force')
+                    dev_log "git: Replaced $i with --force"
+                else
+                    args+=("$i")
+                fi
+            done
+            dev_log "git: Push args: $args"
+            command $cmd push "${args[@]}"
+            local -i ex=$?
+            if [ $ex -ne 0 ] && [ $had_force -ne 0 ]; then
+                printf 'git: --force was replaced with --force-if-includes --force-with-lease\nTo use regular --force, run '"'"'%s push [--true-force | --force-force]'"'"'\n' "${cmd}" 1>&2
+            fi
+            ;;
+        ("add")
+            if [ $# -eq 1 ]; then
+                command git ls-files -m -o --exclude-standard | fzf -m -0 --print0 | xargs $cmd add -0
+            else
+                shift
+                command $cmd add "$@"
+                return $?
+            fi
+            ;;
+        (*) 
             command $cmd "$@"
             return $?
             ;;
@@ -219,13 +252,13 @@ cc()
                 tag_name="$(gum input --width 25 --placeholder "Tag name")"
                 ;;
             *)
-                unfunction __local_tagAuto
+                unset -f __local_tagAuto
                 printf 'Invalid case value\n' 1>&2
                 return 99
                 ;;
         esac
 
-        unfunction __local_tagAuto
+        unset -f __local_tagAuto
     fi
 
     # == Push ==
@@ -274,6 +307,7 @@ cc()
                     fi
                 fi
 
+                local script="$(mktemp)"
                 local delay="$(gum input --width 3 --placeholder "Time in minutes")"
                 if is_dev; then
                     echo "pushed without tag"
@@ -294,7 +328,7 @@ cc()
                     if [ "$tagged" = "true" ]; then
                         if is_dev; then
                             notify-send -u low "DEBUG: Tagged: $tag_name"
-                        elsez
+                        else
                             git tag -ma "$tag_name"
                         fi
 
