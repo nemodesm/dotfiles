@@ -10,3 +10,6 @@ config/hypr/colors.lua
 config/shellinit/theme/gum.sh
 config/swayosd/style.css
 config/mako/config
+
+# Per user config
+shell.cfg

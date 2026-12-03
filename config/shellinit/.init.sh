@@ -56,6 +56,7 @@ case "$TERM" in
         ;;
 esac
 
+source "${SHELL_SCRIPT_PATH}/config.sh"
 source "${SHELL_SCRIPT_PATH}/theme.sh"
 source "${SHELL_SCRIPT_PATH}/common.sh"
 source "${SHELL_SCRIPT_PATH}/git.sh"
