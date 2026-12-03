@@ -6,12 +6,14 @@
 [[ $- != *i* ]] && return
 
 # Save command history
-HISTFILE=~/.zsh_history
-HISTSIZE=1000
-SAVEHIST=10000
+export HISTFILE="$HOME/.sh_history"
+export HISTSIZE=100000
+export SAVEHIST=1000000
 
 autoload -Uz compinit
 compinit
+
+source <(fzf --zsh)
 
 PROMPT="%B%F{green}[%F{cyan}%n%b%F{green}@%B%F{cyan}%m%f %2~%F{green}]%F{red}$%f%b "
 

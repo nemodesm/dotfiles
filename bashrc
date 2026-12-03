@@ -5,6 +5,12 @@
 # If not running interactively, don't do anything
 [[ $- != *i* ]] && return
 
+export HISTFILE="$HOME/.sh_history"
+export HISTSIZE=100000
+export HISTFILESIZE=1000000
+
+eval "$(fzf --bash)"
+
 PS1='\[\e[32;1m\][\[\e[36m\]\u\[\e[0;32m\]@\[\e[36;1m\]\h\[\e[0m\] \[\e[37;1m\]\W\[\e[32m\]]\[\e[91m\]\$\[\e[0m\] '
 
 source ~/.config/shellinit/.init.sh
