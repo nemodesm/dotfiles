@@ -8,6 +8,8 @@ is_dev()
     return 1
 }
 
+# if already alias-ed from previous load
+alias dev >/dev/null 2>&1 && unalias dev
 dev()
 {
     if [ $# -eq 0 ]; then
@@ -18,11 +20,13 @@ dev()
         export DEBUG_ENV="true"
     else
         DEBUG_ENV="true" "$@"
-        local ex="$?"
+        local -i ex=$?
         echo "[exit ($ex)]"
         return $ex
     fi
 }
+
+alias dev='dev '
 
 dev_log()
 {
