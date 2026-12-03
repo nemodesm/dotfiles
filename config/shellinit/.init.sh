@@ -68,12 +68,19 @@ source "${SHELL_SCRIPT_PATH}/program-replacements.sh"
 # setup file watcher
 __cleanup()
 {
-    if is_dev; then
-        kill "${WATCHER_PID}" 2> ~/err_exit 1> ~/std_exit
-    else
-        kill "${WATCHER_PID}" 2> /dev/null 1> /dev/null
-    fi
+    dev_log "Cleaning up watcher on PID ${WATCHER_PID}"
+    local ___cleanup_out="$(mktemp)"
+    local ___cleanup_err="$(mktemp)"
+    kill "${WATCHER_PID}" 2> "${___cleanup_err}" 1> "${___cleanup_out}" ||
+        echo "Could not kill watcher (pid: ${WATCHER_PID}) $(cat "${___cleanup_err}")"
+    WATCHER_PID=
+    WATCHER_RUNNING=
 }
+
+if is_dev; then
+    dev_log 'Restarting watcher in dev session'
+    __cleanup
+fi
 
 if [ -z "$WATCHER_RUNNING" ] && [ -z "$WATCHER_PID" ]; then
     dev_log "Started file watcher"
@@ -81,7 +88,7 @@ if [ -z "$WATCHER_RUNNING" ] && [ -z "$WATCHER_PID" ]; then
     trap __cleanup EXIT
 
     set +m
-    source "${SHELL_SCRIPT_PATH}/watch.sh" 1>&2 2>/dev/null &
+    . "${SHELL_SCRIPT_PATH}/watch.sh" $$ 1>&2 2>/dev/null &
     WATCHER_PID=$!
     disown
     set -m

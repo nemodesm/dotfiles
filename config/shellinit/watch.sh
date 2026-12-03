@@ -1,21 +1,19 @@
 #!/bin/sh
 
-if ! [ -z "$WATCHER_RUNNING" ]; then
-    exit
-fi
+WATCHER_SEND_RELOAD_TO="$1"
 
-export WATCHER_RUNNING='true'
-
-trap true USR1
-# set -e
+source "$SHELL_SCRIPT_PATH/debug.sh"
 
 while true; do
-    inotifywait -q -e modify,create,delete --include ".*\.sh" -r "$HOME/.config/shellinit" > /dev/null
+    files="$(inotifywait -q -e modify,create,delete --include ".*\.sh|shell.cfg" -r "$HOME/.config/shellinit")"
 
-    if [ $? -ne 0 ]; then
-        dev_log "Shutdown file watcher"
+    err=$?
+    if [ $err -ne 0 ]; then
+        dev_log "Shutdown file watcher (inotify exited with code $err)"
         exit
     fi
+    dev_log "inotify triggered. File(s): $files"
 
-    pkill "${SHELL_ACTIVE_NAME}" -SIGUSR1
+    dev_log "Sending signal to reload to pid '$WATCHER_SEND_RELOAD_TO' $$"
+    kill -s USR1 "${WATCHER_SEND_RELOAD_TO}"
 done
