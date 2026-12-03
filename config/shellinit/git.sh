@@ -10,8 +10,12 @@
 
 git()
 {
+    local cmd='git'
+    if [ "$USE_GTI" = 't' ]; then
+        local cmd='gti'
+    fi
     if [ $# -eq 0 ]; then
-        command git
+        command $cmd
         return $?
     fi
 
@@ -26,11 +30,11 @@ git()
                     return 1
                 fi
 
-                command git switch "$to_branch"
+                command $cmd switch "$to_branch"
                 return $?
             else
                 shift
-                command git switch "$@"
+                command $cmd switch "$@"
                 return $?
             fi
             ;;
@@ -47,33 +51,37 @@ git()
                         return 1
                     fi
 
-                    command git commit -m "$message" -m "$desc"
+                    command $cmd commit -m "$message" -m "$desc"
                     return $?
                 else
-                    command git commit -m "$message"
+                    command $cmd commit -m "$message"
                     return $?
                 fi
             else
                 shift
-                command git commit "$@"
+                command $cmd commit "$@"
                 return $?
             fi
             ;;
         "log")
             if [ $# -eq 1 ]; then
-                command git log --graph
+                command $cmd log --graph
                 return $?
             else
                 shift
-                command git log "$@"
+                command $cmd log "$@"
                 return $?
             fi
             ;;
         *) 
-            command git "$@"
+            command $cmd "$@"
             return $?
             ;;
     esac
+}
+
+command -v gti >/dev/null && gti() {
+    USE_GTI="t" git $@
 }
 
 cc()
