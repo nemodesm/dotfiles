@@ -24,6 +24,9 @@ tree()
     command tree "$@" -I ".git" | bat -p
 }
 
-where() {
-    builtin where "$@" | bat -pPl sh
+command -v where >/dev/null && where() {
+    # Use zsh builtin when available
+    builtin where -x 4 "$@" | bat -pPl sh
+} || where() {
+    { builtin declare -f "$@" || command -v "$@"; } | bat -pPl sh
 }
