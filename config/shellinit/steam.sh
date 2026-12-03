@@ -1,6 +1,6 @@
 #!/bin/sh
 
-ws()
+command -v steamcmd >/dev/null && ws()
 {
     game="$1"
     item="$2"

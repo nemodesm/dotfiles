@@ -1,7 +1,8 @@
 #!/bin/sh
 
 # === Better visuals ===
-alias cat="bat -p"
+cat() { command -v bat >/dev/null && bat -p "$@" || command cat "$@"; }
+# alias cat="bat -p"
 alias grep='grep --color -n'
 alias ls="ls --color=auto"
 
