@@ -25,10 +25,15 @@ if ! [ -f "$0" ]; then
     exit $?
 fi
 
-script_dir=$(cd "$(dirname "$0")" && pwd)
+if is_dev; then
+    echo "Has local install"
+fi
+
+script_dir="$(cd "$(dirname "$0")" && pwd)"
 pushd "$script_dir" >/dev/null
 
-dotfiles="bashrc vimrc zshrc"
+# bash and zsh-rc are treated seperately, as they are moved to bash and zsh-rc.local
+dotfiles="vimrc"
 dotdirs="config"
 
 # in the format program=package_name
@@ -64,7 +69,8 @@ ln_safe()
 {
     # $1 from
     # $2 to
-    if [ $# -ne 2 ] || [ -z "$1" ] || [ -z "$2" ]; then
+    # $3 where to move the backup to. defaults to ${2}-$(date -I).bak
+    if [ $# -ne 2 ] && [ $# -ne 3 ] || [ -z "$1" ] || [ -z "$2" ]; then
         printf "usage: %s <from> <to>\n" "$0" 1>&2
         return 1
     fi
@@ -76,10 +82,10 @@ ln_safe()
         fi
 
         # not from a previous install, make a backup
-        echo "'$2' already exists, moving existing version to '$2-$(date -I).bak'"
+        echo "'$2' already exists, moving existing version to '${3:-"${2}-$(date -I).bak"}'"
     
         if ! is_dev; then
-            mv "$2" "${2}-$(date -I).bak"
+            mv "$2" "${3:-"${2}-$(date -I).bak"}"
         fi
     fi
 
@@ -89,6 +95,9 @@ ln_safe()
     fi
     ln -s "$1" "$2"
 }
+
+ln_safe "${script_dir}/zshrc" "$HOME/.zshrc" "$HOME/.zshrc.local"
+ln_safe "${script_dir}/bashrc" "$HOME/.bashrc" "$HOME/.bashrc.local"
 
 for file in $dotfiles; do
     ln_safe "${script_dir}/$file" "$HOME/.$file"
